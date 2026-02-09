@@ -2,6 +2,7 @@ import { betterAuth } from 'better-auth';
 import { mongodbAdapter } from 'better-auth/adapters/mongodb';
 import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
+import { admin } from 'better-auth/plugins';
 // import { initializeUserBoard } from '../init-user-board';
 import connectDB from '../db';
 
@@ -13,6 +14,9 @@ export const auth = betterAuth({
   database: mongodbAdapter(db, {
     client,
   }),
+  plugins: [
+    admin(), // This adds role-based access control (RBAC) capabilities
+  ],
   session: {
     cookieCache: {
       enabled: true,
@@ -22,6 +26,15 @@ export const auth = betterAuth({
   emailAndPassword: {
     enabled: true,
   },
+  user: {
+    fields: {
+      role: {
+        type: 'string',
+        defaultValue: 'user', // "user" or "admin"
+      },
+    },
+  },
+
   // databaseHooks: {
   //   user: {
   //     create: {
